@@ -46,14 +46,17 @@ ConnectaTel/
    - Estandarización de `"?"` en `city` como `pd.NA` (total: 565 nulos / 14.13%).
    - Marcado de fechas futuras (`2026`) en `reg_date` como `pd.NaT`.
    - Verificación **MAR (*Missing At Random*)** en `usage['duration']` y `usage['length']` respecto a `type`, confirmando que deben conservarse nulos.
+   - Anulación de `30` duraciones exactas de `120.0` min (`16` en mensajes y `14` en llamadas), conservando las filas.
+   - Documentación de `10,078` usos (`25.2%`, `1,262` clientes) con fecha anterior al registro. Se conservan; la causa no está confirmada.
 4. **Agregación y estadísticas por usuario (Paso 4):** Construcción de `user_profile` agregando `cant_mensajes`, `cant_llamadas` y `cant_minutos_llamada` por `user_id` y combinando con `users` (`left join` para conservar los 4,000 clientes).
 5. **Visualización de distribuciones y detección de outliers (Paso 5):**
    - Histogramas por plan (`Basico` vs `Premium`) para `age`, `cant_mensajes`, `cant_llamadas` y `cant_minutos_llamada`.
-   - Boxplots y cálculo de límites superiores con el método **IQR** (`Q3 + 1.5 × IQR`) con justificación de negocio para conservar los *outliers* legítimos y auditar registros de `120.0` min.
+   - Boxplots y cálculo de límites superiores con el método **IQR** (`Q3 + 1.5 × IQR`) con justificación de negocio para conservar los *outliers* legítimos.
 6. **Segmentación de clientes (Paso 6):**
    - **Por nivel de uso (`grupo_uso`):** `Bajo uso` (19.48%), `Uso medio` (73.58%) y `Alto uso` (6.95%).
    - **Por edad (`grupo_edad`):** `Joven` (19.00%), `Adulto` (50.45%) y `Adulto Mayor` (30.55%).
    - Visualización con gráficos de conteo anotados.
+   - Comparación de las cifras clave con y sin los registros problemáticos.
 7. **Análisis ejecutivo y recomendaciones (Paso 7):** Síntesis para *stakeholders* con hallazgos clave sobre paridad de consumo entre planes, riesgo de *churn* en el segmento de Alto uso (`14.03%`) y oportunidades de rediseño comercial.
 
 ---
@@ -62,7 +65,7 @@ ConnectaTel/
 
 ### Análisis base ([`S7_Version_Estudiante_Project_ConnectaTel.ipynb`](S7_Version_Estudiante_Project_ConnectaTel.ipynb))
 - **Distribución de planes:** `64.88%` en plan `Basico` (`2,595` usuarios) y `35.12%` en plan `Premium` (`1,405` usuarios), con una tasa global de *churn* de `11.65%` (`466` clientes).
-- **Consumo casi idéntico entre planes:** El uso promedio de mensajes (`~5.5`), llamadas (`~4.5`) y minutos (`~23.3` min) no difiere significativamente entre `Basico` y `Premium`, y está muy por debajo de las cuotas incluidas.
+- **Consumo casi idéntico entre planes:** El uso promedio de mensajes (`~5.5`), llamadas (`~4.5`) y minutos (`~22.4` min) no difiere significativamente entre `Basico` y `Premium`, y está muy por debajo de las cuotas incluidas.
 - **Oportunidad de *upselling*:** El `66.55%` (`185` usuarios) del segmento **Alto uso** sigue en el plan `Basico`.
 
 ### Análisis profundo de Churn ([`02_Analisis_Profundo_Churn_ConnectaTel.ipynb`](02_Analisis_Profundo_Churn_ConnectaTel.ipynb))
