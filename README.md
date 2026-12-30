@@ -16,7 +16,7 @@ ConnectaTel/
 ├── datasets/
 │   ├── plans.csv                                  # Catálogo de planes y tarifas (2 filas, 8 columnas)
 │   ├── users.csv                                  # Información demográfica y contractual (4,000 filas, 8 columnas)
-│   └── usage.csv                                  # Registro de llamadas y mensajes 2024 (40,000 filas, 6 columnas)
+│   └── usage.csv                                  # Registro de llamadas y mensajes, ene–jun 2024 (40,000 filas, 6 columnas)
 ├── S7_Version_Estudiante_Project_ConnectaTel.ipynb # Notebook base: limpieza, EDA, outliers, segmentación e insights
 ├── 02_Analisis_Profundo_Churn_ConnectaTel.ipynb    # Notebook avanzado: auditoría de churn_date, MRR, geografía, edad, uso, evolución temporal y pruebas estadísticas
 └── README.md                                      # Documentación del proyecto y guía de reproducción
@@ -30,7 +30,7 @@ ConnectaTel/
 | --- | ---: | ---: | --- |
 | [`datasets/plans.csv`](datasets/plans.csv) | 2 | 8 | Planes actuales (`Basico` US$12/mes y `Premium` US$25/mes), cuotas incluidas (minutos, mensajes, GB) y costos por excedente. |
 | [`datasets/users.csv`](datasets/users.csv) | 4,000 | 8 | Identificador (`user_id`), nombre, edad (`age`), ciudad (`city`), fecha de registro (`reg_date`), plan contratado (`plan`) y fecha de baja (`churn_date`). |
-| [`datasets/usage.csv`](datasets/usage.csv) | 40,000 | 6 | Eventos de uso de 2024 (`type`: `call` o `text`), fecha (`date`), duración de llamadas en minutos (`duration`) y longitud de mensajes (`length`). |
+| [`datasets/usage.csv`](datasets/usage.csv) | 40,000 | 6 | Eventos de uso de **enero a junio de 2024** (`type`: `call` o `text`), fecha (`date`), duración de llamadas en minutos (`duration`) y longitud de mensajes (`length`). |
 
 ---
 
@@ -70,9 +70,9 @@ ConnectaTel/
 
 ### Análisis profundo de Churn ([`02_Analisis_Profundo_Churn_ConnectaTel.ipynb`](02_Analisis_Profundo_Churn_ConnectaTel.ipynb))
 - **Auditoría y recuperación de `churn_date`:** Las `466` fechas de baja estaban codificadas como marcas Unix en nanosegundos con notación científica europea (`1,71832E+18`), recuperándose el 100% entre **junio y diciembre de 2024** (mientras `usage.csv` cubre **enero–junio 2024**). También se detectaron `46` casos con `churn_date < reg_date` y `31` usuarios (`50` eventos) con uso en junio posterior a su fecha de baja.
-- **Asimetría financiera (MRR perdido):** Aunque las tasas de churn son similares entre `Premium` (`11.96%`) y `Basico` (`11.48%`), **`Premium` concentra el `54.01%` del MRR perdido** (`US$4,200/mes` de un total de `US$7,776/mes` o `US$93,312/año` en ARR).
+- **Asimetría financiera (MRR perdido):** Aunque las tasas de churn son similares entre `Premium` (`11.96%`) y `Basico` (`11.48%`), **`Premium` concentra el `54.01%` del MRR perdido** (`US$4,200/mes` de un total de `US$7,776/mes` o `US$93,312/año` en ARR). Es casi su mismo peso en el ingreso total (`53.01%`): se debe a su precio, no a que cancele más.
 - **Foco geográfico:** **CDMX** lidera el churn con **`14.38%`** (`US$1,741/mes` perdidos, `22.4%` del total) frente a **GDL (`8.67%`)**, una brecha de `+5.71 pp` (`p = 0.0048` nominal), de forma consistente tanto en `Basico` (`14.35%`) como en `Premium` (`14.45%`).
-- **Señal estadísticamente significativa por franja etaria (`p = 0.0239`):** Al desagregar por décadas, el churn se dispara en **`40–49` (`13.69%`)** y **`50–59` (`14.46%`)** —con **`14.06%`** consolidado en `40–59` años (`US$3,074/mes` perdidos)— frente al mínimo de **`30–39` (`9.35%`)**.
+- **Pista por edad, sin confirmar:** Al desagregar por décadas, el churn más alto está en **`40–49` (`13.69%`)** y **`50–59` (`14.46%`)** —con **`14.06%`** consolidado en `40–59` años (`US$3,074/mes` perdidos)— frente al mínimo de **`30–39` (`9.35%`)**. El valor `p = 0.0239` no se sostiene al corregir por las 9 pruebas realizadas (`p ≈ 0.22`).
 - **Señal no concluyente `Plan × Uso`:** **`Premium + Alto uso`** tiene la tasa más alta observada (**`17.20%`**), pero son solo `16` bajas entre `93` clientes (IC 95%: `10.88%`–`26.13%`). La diferencia con el resto (`11.52%`) no es estadísticamente significativa (Fisher `p = 0.10`). Conviene vigilarlo con más datos.
 - **Evolución temporal y antigüedad:** Ritmo promedio de **`1.75%` mensual** en H2 2024 (`58`–`78` bajas/mes), transversal a las cohortes `2022–2024` y con una antigüedad mediana al cancelar de **`16.3` meses** (`494.5` días).
 - **Validación estadística (Señal vs. Ruido):** El consumo de voz y SMS en H1 2024 no predice por sí solo el churn de H2 2024 (`p > 0.43`), evidenciando la necesidad de incorporar **consumo de datos (GB)**, **facturación/excedentes** y **soporte/NPS** para futuros modelos predictivos.
